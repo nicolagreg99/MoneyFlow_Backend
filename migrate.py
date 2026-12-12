@@ -246,6 +246,21 @@ def migrate():
         END $$;
     """)
 
+    # -----------------------------------------------------
+    # LOGIN HISTORY
+    print("Creazione tabella login_history...")
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS login_history (
+            id SERIAL PRIMARY KEY,
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            ip_address VARCHAR(45),
+            latitude DOUBLE PRECISION,
+            longitude DOUBLE PRECISION,
+            accuracy DOUBLE PRECISION
+        );
+    """)
+
     conn.commit()
 
     cur.close()

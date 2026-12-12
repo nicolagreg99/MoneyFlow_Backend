@@ -33,5 +33,7 @@ jobs:
         
         pip install --prefer-binary -r requirements.txt
         
+        python3 migrate.py
+
         sudo systemctl restart moneyflow.service
         echo "Deployment completato e servizio riavviato con successo!"

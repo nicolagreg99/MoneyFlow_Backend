@@ -4,7 +4,6 @@ import logging
 from functools import wraps
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Import API modules
 from api.v1.expenses.insert_expense import insert_expense
@@ -32,6 +31,7 @@ from api.v1.users.create_user import verify_user_token
 from api.v1.users.edit_user import edit_user
 from api.v1.users.authenticate_user import authenticate_user
 from api.v1.users.get_user_profile import get_user_profile
+from api.v1.users.login_history import save_login, list_logins, delete_logins
 from api.v1.users.reset_password import bp as reset_password_bp
 
 from api.v1.balances.total_month_balances import total_balances_by_month
@@ -48,7 +48,6 @@ from api.v1.assets.history_asset import history_asset
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key'
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
@@ -129,6 +128,7 @@ def login():
 
     if user:
         logger.info(f"Login riuscito per l'utente: {username}")
+        save_login(user['id'], ip_address, data)
         token = jwt.encode({
             'user_id': user['id'],
             'exp': datetime.datetime.utcnow() + datetime.timedelta(minutes=30)
@@ -151,6 +151,17 @@ def logout(current_user_id):
     except Exception as e:
         logger.error(f"Error during logout: {str(e)}")
         return jsonify({'message': 'Logout failed!'}), 500
+
+# Login history
+@app.route('/api/v1/logins', methods=['GET'])
+@token_required
+def list_logins_api(user_id):
+    return list_logins(user_id)
+
+@app.route('/api/v1/logins', methods=['DELETE'])
+@token_required
+def delete_logins_api(user_id):
+    return delete_logins(user_id)
 
 # Verify email
 @app.route('/api/v1/verify/<token>', methods=['GET'])
