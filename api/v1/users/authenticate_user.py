@@ -23,7 +23,7 @@ def authenticate_user(username, password):
                 return {"error": "Account non verificato. Controlla la tua email per attivarlo."}
             
             # Verifica la password
-            if bcrypt.checkpw(password.encode('utf-8'), user[2].encode('utf-8')):
+            if bcrypt.checkpw(password.encode('utf-8')[:72], user[2].encode('utf-8')):
                 cursor.execute(
                     "UPDATE users SET last_access = CURRENT_TIMESTAMP WHERE username = %s",
                     (username,)

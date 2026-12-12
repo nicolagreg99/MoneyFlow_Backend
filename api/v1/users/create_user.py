@@ -15,7 +15,7 @@ def create_user(username, email, password, first_name, last_name, expenses, inco
 
     conn = connect_to_database()
     cursor = create_cursor(conn)
-    hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    hashed_password = bcrypt.hashpw(password.encode('utf-8')[:72], bcrypt.gensalt())
 
     try:
         verification_token = str(uuid.uuid4())

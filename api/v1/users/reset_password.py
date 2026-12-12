@@ -204,7 +204,7 @@ def reset_password():
             return jsonify({'success': False, 'message': 'Expired token'}), 400
 
         hashed_password = bcrypt.hashpw(
-            new_password.encode('utf-8'),
+            new_password.encode('utf-8')[:72],
             bcrypt.gensalt()
         ).decode('utf-8')
 
