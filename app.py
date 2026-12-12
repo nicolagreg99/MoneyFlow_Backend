@@ -4,6 +4,7 @@ import logging
 from functools import wraps
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 # Import API modules
 from api.v1.expenses.insert_expense import insert_expense
@@ -47,6 +48,7 @@ from api.v1.assets.history_asset import history_asset
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_secret_key'
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
